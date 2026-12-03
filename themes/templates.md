@@ -118,13 +118,17 @@ It also includes runtime-provided templates such as `head_meta`, `head_css`, `th
 
 ## Generated CSS and JavaScript
 
-The Blank theme demonstrates explicit path properties:
+For a custom document structure, use the runtime-generated file URLs. Include the Layout stylesheet when a Layout is present:
 
 ```html
 <link rel="stylesheet" href=":(siteCssPath):">
+<link rel="stylesheet" href=":(themeCssPath):">
 <link rel="stylesheet" href=":(layoutCssPath):">
 <link rel="stylesheet" href=":(pageCssPath):">
+<script src=":(themeJsPath):"></script>
 <script src=":(pageJsPath):"></script>
 ```
 
 When inheriting Base, prefer its `head` and `foot` templates unless the theme needs a fully custom document structure. That keeps generated resource placement aligned with Stacks.
+
+Use `themeCssPath` and `themeJsPath` rather than building their filenames from `themePath`. Those complete URLs include cache-busting values when publishing with **Version CSS and JavaScript Links** enabled. See [Runtime Properties]({% include docs-root.html %}/themes/runtime) for path availability, static asset paths, and normalized color expressions.

@@ -51,12 +51,24 @@ The schema recognises these optional root properties:
 - `CFBundleShortVersionString` — String
 - `CFBundleVersion` — String
 - `preprocessor` — Boolean
+- `minThemeAPIVersion` — Integer; minimum Theme API version required by the theme
 - `tags` — Array of strings
 - `assets` — Array of asset descriptors
 - `libraries` — Array of library descriptors
 - `customItems` — Array of control dictionaries
 
 The schema describes the plist as open-ended at runtime. Unknown properties should therefore be preserved by authoring tools even when they cannot be edited.
+
+### Minimum Theme API version
+
+`minThemeAPIVersion` is an author-supplied compatibility requirement, distinct from the runtime's `themeAPIVersion` value. For example:
+
+```xml
+<key>minThemeAPIVersion</key>
+<integer>60000</integer>
+```
+
+`60000` represents Theme API 6.0.0. Themes always use shared static assets regardless of this version requirement or the project's Asset Compatibility setting. This is separate from the theme's own `CFBundleVersion` and `CFBundleShortVersionString`.
 
 ## Version values
 
@@ -124,7 +136,7 @@ Theme controls use the existing [Custom Controls Reference]({% include docs-root
 
 ## Assets and libraries
 
-Assets use dictionaries with a required `filename` and optional `siteAsset` value:
+Assets use dictionaries with a required `filename` and optional `siteAsset` value. Static theme resources use shared site asset paths; theme authors do not need to set `siteAsset` on each resource to obtain that behavior:
 
 ```xml
 <key>assets</key>
@@ -135,6 +147,8 @@ Assets use dictionaries with a required `filename` and optional `siteAsset` valu
     </dict>
 </array>
 ```
+
+Reference the declared folder with `:(siteAssetPath):/assets/...`. Use `:(themeCssPath):` and `:(themeJsPath):` for generated theme files instead of constructing their URLs from a directory.
 
 Libraries are an array of dictionaries. The schema requires each library to have a `name` and permits additional library properties:
 

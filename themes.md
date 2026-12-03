@@ -43,6 +43,7 @@ The Theme API does not yet have a published, authoritative reference. This secti
 1. The `theme.schema.json` file bundled with Stacks.
 2. The bundled Base, Blank and Sample themes.
 3. Behaviour observed while developing themes in Stacks.
+4. Stacks 6 runtime review for generated resource URLs, cache-busting links, shared theme assets, and normalized color expressions.
 
 The bundled schema calls itself an **inferred schema**. It is useful evidence, but it also says that the runtime may support more values than the schema currently lists.
 
