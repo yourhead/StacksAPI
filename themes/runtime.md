@@ -15,7 +15,9 @@ links:
 
 Theme properties are supplied at render time. The bundled schema says the Theme API version is injected by the runtime rather than read from `Info.plist`.
 
-The following values are demonstrated by bundled themes. This is not yet a complete object reference.
+The following values are demonstrated by bundled themes or confirmed by the Stacks 6 runtime. This is not yet a complete object reference.
+
+The export context supplies `themeAPIVersion` as a string such as `"60000"`; theme node contexts also expose `ThemeAPIVersion` as an integer such as `60000`. These describe the running app. Set `minThemeAPIVersion` in `Info.plist` to declare the version your theme requires.
 
 ## content
 
@@ -87,14 +89,71 @@ The complete relationship between the top-level `theme` object and `site.theme` 
 
 ## Output paths
 
-Blank demonstrates:
+**Stacks 6 runtime:** use these values as complete URLs in theme templates. They are not filesystem paths; do not replace their directories or append a second filename.
 
-- `siteCssPath`
-- `layoutCssPath`
-- `pageCssPath`
-- `pageJsPath`
+| Value | Output |
+| --- | --- |
+| `siteCssPath`, `siteJsPath`, `sitePhpPath` | Generated site CSS, JavaScript, and PHP. |
+| `themeCssPath` | The current theme's generated `stacks.css`. |
+| `themeJsPath` | The current theme's generated `stacks.js`. |
+| `themePhpPath` | The current theme's generated `stacks.php`; this is server-side content, not a browser script. |
+| `layoutCssPath`, `layoutJsPath`, `layoutPhpPath` | Generated Layout output, supplied when a Layout is rendered. |
+| `pageCssPath`, `pageJsPath`, `pagePhpPath` | Generated page CSS, JavaScript, and PHP. |
+| `themePath`, `themeAssetPath` | The generated theme output directory. |
+| `siteAssetPath` | Shared static assets for the current theme. Declare those resources in the theme's `assets` array. |
 
-Base also refers to `assetPath` in its comments. Themes with static assets should prefer runtime-generated paths over hard-coded page-relative URLs.
+For example, a custom stylesheet wrapper can use:
+
+```html
+<link rel="stylesheet" href=":(siteCssPath):">
+<link rel="stylesheet" href=":(themeCssPath):">
+<link rel="stylesheet" href=":(layoutCssPath):">
+<link rel="stylesheet" href=":(pageCssPath):">
+```
+
+Use the Layout line when the page uses a Layout. A path value describes where output belongs; it does not by itself guarantee that a particular page or Layout has generated content of that type.
+
+### Cache-busting links
+
+When **Version CSS and JavaScript Links** is enabled in Site Settings, Publish and local Export add a content-based `?v=...` value to generated CSS and JavaScript URLs. Preview URLs remain unversioned. Layout CSS/JS URLs support this too when a Layout is rendered.
+
+Use `:(themeCssPath):` instead of `:(themePath):/stacks.css`, and `:(themeJsPath):` instead of `:(themePath):/stacks.js`. Constructing the URL from the directory bypasses the generated file's cache-busting value. Keep the complete returned URL, including its query string.
+
+For a static theme resource, declare it under `assets` and use its shared asset path, for example:
+
+```html
+<img src=":(siteAssetPath):/assets/logo.svg" alt="Logo">
+```
+
+Appending a static CSS/JS filename to `siteAssetPath` does not automatically add a content-version query. The generated-file properties above refer specifically to Stacks-generated output.
+
+## Color values and channels
+
+**Stacks 6 runtime:** a color-valued theme property supports normalized components in addition to its existing CSS output:
+
+| Format | Channels |
+| --- | --- |
+| `rgb`, `rgba` | `r`, `g`, `b`, plus alpha for `rgba` |
+| `hsv`, `hsva` | `h`, `s`, `v`, plus alpha for `hsva` |
+| `hsb`, `hsba` | `h`, `s`, `b`, plus alpha for `hsba` (HSB is an HSV alias) |
+| `hsl`, `hsla` | `h`, `s`, `l`, plus alpha for `hsla` |
+| `hwb`, `hwba` | `h`, `w`, `b`, plus alpha for `hwba` |
+| `cmyk`, `cmyka` | `c`, `m`, `y`, `k`, plus alpha for `cmyka` |
+
+All channels, including hue and alpha, are numbers from **0 to 1**. A format without a channel returns comma-separated components, not a CSS function. CMYK uses an algebraic conversion from sRGB, not a print-profile separation.
+
+For a color setting named `accentColor`:
+
+```text
+:(accentColor):                 // Existing CSS color output
+:(accentColor.rgb):             // Normalized red, green, blue
+:(accentColor.hsv.s):           // Saturation as one number
+:(accentColor.alpha):           // Opacity as one number
+:(accentColor.rgba.a):          // Also opacity (.alpha is an alias for .a)
+:(accentColor.hsl.h * 360):      // Hue converted to degrees
+```
+
+The comments above explain the examples; they are not theme-template comment syntax. The existing `rgbString`, `rgbaString`, and `hexString` outputs remain available. A plain string containing a CSS color is not the same as a color-valued property.
 
 ## Inspecting objects safely
 

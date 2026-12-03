@@ -36,7 +36,6 @@ The available schema is explicitly inferred and open-ended. The following areas 
 
 - Complete schemas for `site`, `page`, navigation pages, breadcrumbs and theme objects.
 - Which properties are stable public API and which are debugging implementation details.
-- The Theme API version property's exact name and format.
 - Availability differences between Edit, Preview and Publish.
 
 ## Assets and libraries
