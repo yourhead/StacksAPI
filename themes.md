@@ -18,6 +18,12 @@ links:
   - title: Templates
     url: /themes/templates
     description: Template IDs, frontmatter and page composition.
+  - title: HTML Escaping
+    url: /themes/escape-html
+    description: Escape plain text, quotes and entity spellings for HTML.
+  - title: Exported Resource Commands
+    url: /themes/resources
+    description: pathTo, load, preload and modulepreload with examples.
   - title: Runtime Properties
     url: /themes/runtime
     description: Site, page, navigation and content values.

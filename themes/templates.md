@@ -5,6 +5,10 @@ api_section: theme
 back:
   - top: /themes
 links:
+  - title: HTML Escaping
+    url: /themes/escape-html
+  - title: Exported Resource Commands
+    url: /themes/resources
   - title: Runtime Properties
     url: /themes/runtime
   - title: Inheritance
@@ -60,6 +64,14 @@ Properties defined in a template are available to that template. The Sample them
 ```
 
 Whitespace inside an expression is optional in the bundled examples.
+
+Ordinary property output is not automatically HTML-escaped. Use `@escapeHTML` when inserting plain text into HTML text or a quoted attribute:
+
+```html
+<title>:(@escapeHTML(page.title)):</title>
+```
+
+See [HTML Escaping]({% include docs-root.html %}/themes/escape-html) for quotes, existing entities such as `&nbsp;`, Unicode and complete examples.
 
 ## Includes
 
@@ -118,17 +130,20 @@ It also includes runtime-provided templates such as `head_meta`, `head_css`, `th
 
 ## Generated CSS and JavaScript
 
-For a custom document structure, use the runtime-generated file URLs. Include the Layout stylesheet when a Layout is present:
+Use `load` to reference nonempty exported stylesheets and scripts. For example, put stylesheet loads in the head and script loads at their intended execution point:
 
 ```html
-<link rel="stylesheet" href=":(siteCssPath):">
-<link rel="stylesheet" href=":(themeCssPath):">
-<link rel="stylesheet" href=":(layoutCssPath):">
-<link rel="stylesheet" href=":(pageCssPath):">
-<script src=":(themeJsPath):"></script>
-<script src=":(pageJsPath):"></script>
+:(load "stacks.css" from "site"):
+:(load "stacks.css" from "layout"):
+:(load "stacks.css" from "page"):
+
+:(load "stacks.js" from "site"):
+:(load "stacks.js" from "layout"):
+:(load "stacks.js" from "page"):
 ```
 
-When inheriting Base, prefer its `head` and `foot` templates unless the theme needs a fully custom document structure. That keeps generated resource placement aligned with Stacks.
+Layout output includes its customized theme CSS and JavaScript. These commands omit missing or empty files, including CSS/JS files containing only whitespace and comments. Publishing cache-busting values are included when enabled.
 
-Use `themeCssPath` and `themeJsPath` rather than building their filenames from `themePath`. Those complete URLs include cache-busting values when publishing with **Version CSS and JavaScript Links** enabled. See [Runtime Properties]({% include docs-root.html %}/themes/runtime) for path availability, static asset paths, and normalized color expressions.
+Use `pathTo` for a path alone, `preload` for an early fetch, and `modulepreload` for module preparation. See [Exported Resource Commands]({% include docs-root.html %}/themes/resources) for source locations, supported resource types and examples. Existing generated-file URL properties remain documented under [Runtime Properties]({% include docs-root.html %}/themes/runtime).
+
+When inheriting Base, retain its content insertion points and template structure unless you intend to replace them. Resource-loading commands do not insert page content.

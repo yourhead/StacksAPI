@@ -89,6 +89,8 @@ The complete relationship between the top-level `theme` object and `site.theme` 
 
 ## Output paths
 
+For conditional references to exported resources, see [Exported Resource Commands]({% include docs-root.html %}/themes/resources). Those commands also support paths to named files under site, theme, layout and page locations.
+
 **Stacks 6 runtime:** use these values as complete URLs in theme templates. They are not filesystem paths; do not replace their directories or append a second filename.
 
 | Value | Output |
